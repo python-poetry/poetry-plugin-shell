@@ -62,6 +62,8 @@ class Shell:
                 raise RuntimeError("Unable to detect the current shell.")
 
             name, path = Path(shell).stem, shell
+            if os.name == "nt":
+                name = name.lower()
 
         cls._shell = cls(name, path)
 
