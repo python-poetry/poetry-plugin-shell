@@ -40,6 +40,9 @@ The plugin provides a `shell` command to run a subshell with virtual environment
 poetry shell
 ```
 
+Additional arguments can be passed to the shell after `--`. For example,
+`poetry shell -- --norc` starts Bash without loading its configuration file.
+
 By default, the current active shell is detected and used. Failing that,
 the shell defined via the environment variable `SHELL` (on *nix) or
 `COMSPEC` (on Windows) is used.

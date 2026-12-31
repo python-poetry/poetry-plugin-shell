@@ -18,6 +18,8 @@ from shellingham import detect_shell
 
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from poetry.utils.env import VirtualEnv
 
 
@@ -67,7 +69,7 @@ class Shell:
 
         return cls._shell
 
-    def activate(self, env: VirtualEnv) -> int | None:
+    def activate(self, env: VirtualEnv, extra_args: Sequence[str] = ()) -> int | None:
         activate_script = self._get_activate_script()
         if WINDOWS:
             bin_path = env.path / "Scripts"
@@ -83,11 +85,11 @@ class Shell:
         if sys.platform == "win32":
             args = None
             if self._name in ("powershell", "pwsh"):
-                args = ["-NoExit", "-File", str(activate_path)]
+                args = [*extra_args, "-NoExit", "-File", str(activate_path)]
             elif self._name == "cmd":
                 # /K will execute the bat file and
                 # keep the cmd process from terminating
-                args = ["/K", str(activate_path)]
+                args = [*extra_args, "/K", str(activate_path)]
 
             if args:
                 completed_proc = subprocess.run([self.path, *args])
@@ -97,7 +99,7 @@ class Shell:
                 # This activates it, but there could be some features missing:
                 # deactivate command might not work
                 # shell prompt will not be modified.
-                return env.execute(self._path)
+                return env.execute(self._path, *extra_args)
 
         import shlex
 
@@ -106,11 +108,11 @@ class Shell:
 
         with env.temp_environ():
             if self._name == "nu":
-                args = ["-e", cmd]
+                args = ["-e", cmd, *extra_args]
             elif self._name == "fish":
-                args = ["-i", "--init-command", cmd]
+                args = ["-i", "--init-command", cmd, *extra_args]
             else:
-                args = ["-i"]
+                args = ["-i", *extra_args]
 
             c = pexpect.spawn(
                 self._path, args, dimensions=(terminal.lines, terminal.columns)

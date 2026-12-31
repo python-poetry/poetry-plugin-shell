@@ -4,18 +4,30 @@ import os
 import sys
 
 from typing import TYPE_CHECKING
+from typing import ClassVar
 from typing import cast
 
+from cleo.helpers import argument
 from poetry.console.commands.env_command import EnvCommand
 
 
 if TYPE_CHECKING:
+    from cleo.io.inputs.argument import Argument
     from poetry.utils.env import VirtualEnv
 
 
 class ShellCommand(EnvCommand):
     name = "shell"
     description = "Spawns a shell within the virtual environment."
+
+    arguments: ClassVar[list[Argument]] = [
+        argument(
+            "args",
+            "Additional arguments passed to the shell.",
+            optional=True,
+            multiple=True,
+        )
+    ]
 
     help = f"""The <info>shell</> command spawns a shell within the project's virtual environment.
 
@@ -46,7 +58,7 @@ If a virtual environment does not exist, it will be created.
         # Setting this to avoid spawning unnecessary nested shells
         os.environ["POETRY_ACTIVE"] = "1"
         shell = Shell.get()
-        shell.activate(env)
+        shell.activate(env, self.argument("args"))
         os.environ.pop("POETRY_ACTIVE")
 
         return 0
