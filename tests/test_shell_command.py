@@ -29,8 +29,22 @@ def test_shell(tester: CommandTester, mocker: MockerFixture) -> None:
     assert isinstance(tester.command, ShellCommand)
     expected_output = f"Spawning shell within {tester.command.env.path}\n"
 
-    shell_activate.assert_called_once_with(tester.command.env)
+    shell_activate.assert_called_once_with(tester.command.env, [])
     assert tester.io.fetch_output() == expected_output
+    assert tester.status_code == 0
+
+
+def test_shell_passes_arguments_after_separator(
+    tester: CommandTester, mocker: MockerFixture
+) -> None:
+    shell_activate = mocker.patch("poetry_plugin_shell.shell.Shell.activate")
+
+    tester.execute("-- -NoProfile -NoLogo")
+    assert isinstance(tester.command, ShellCommand)
+
+    shell_activate.assert_called_once_with(
+        tester.command.env, ["-NoProfile", "-NoLogo"]
+    )
     assert tester.status_code == 0
 
 
