@@ -142,6 +142,8 @@ class Shell:
         c.interact(escape_character=None)
         c.close()
 
+        if c.signalstatus is not None:
+            sys.exit(128 + c.signalstatus)
         sys.exit(c.exitstatus)
 
     def _get_activate_script(self) -> str:
